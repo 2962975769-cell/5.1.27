@@ -89,7 +89,7 @@ class ReportGenerator:
             except Exception:
                 continue
     
-    def figure_to_image(self, fig: Figure) -> str:
+    def figure_to_image(self, fig) -> str:
         """将Matplotlib图表保存为临时图片文件"""
         if not MATPLOTLIB_AVAILABLE:
             return ""
@@ -106,7 +106,7 @@ class ReportGenerator:
     
     def generate_daily_environment_report(self, 
                                            date: Optional[datetime] = None,
-                                           save_as_image: bool = True) -> Tuple[Optional[Figure], str]:
+                                           save_as_image: bool = True) -> tuple:
         """
         生成每日环境趋势报表
         返回: (Figure对象, 图片路径)
@@ -221,7 +221,7 @@ class ReportGenerator:
     
     def generate_daily_activity_report(self,
                                         date: Optional[datetime] = None,
-                                        save_as_image: bool = True) -> Tuple[Optional[Figure], str]:
+                                        save_as_image: bool = True) -> tuple:
         """
         生成每日活动与专注度报表
         """
@@ -347,7 +347,7 @@ class ReportGenerator:
     
     def generate_weekly_summary_report(self,
                                         end_date: Optional[datetime] = None,
-                                        save_as_image: bool = True) -> Tuple[Optional[Figure], str]:
+                                        save_as_image: bool = True) -> tuple:
         """
         生成每周汇总报表
         """

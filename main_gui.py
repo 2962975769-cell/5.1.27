@@ -310,11 +310,15 @@ class HealthAssistantApp:
         # 消息队列（用于线程间通信）
         self.message_queue = Queue()
         
-        # 状态数据
-        self.current_env_data = {}
-        self.current_activity_data = {}
-        self.current_risk_level = {'level': 'low', 'score': 0}
-        self.current_recommendations = []
+        # 多线程锁保护共享变量
+        self._data_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        
+        # 状态数据（受锁保护）
+        self._current_env_data = {}
+        self._current_activity_data = {}
+        self._current_risk_level = {'level': 'low', 'score': 0}
+        self._current_recommendations = []
         
         # 后台线程控制
         self._running = True
@@ -337,6 +341,56 @@ class HealthAssistantApp:
         
         # 绑定关闭事件
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+    
+    @property
+    def current_env_data(self):
+        with self._data_lock:
+            return dict(self._current_env_data)
+    
+    @current_env_data.setter
+    def current_env_data(self, value):
+        with self._data_lock:
+            self._current_env_data = dict(value) if value else {}
+    
+    @property
+    def current_activity_data(self):
+        with self._data_lock:
+            return dict(self._current_activity_data)
+    
+    @current_activity_data.setter
+    def current_activity_data(self, value):
+        with self._data_lock:
+            self._current_activity_data = dict(value) if value else {}
+    
+    @property
+    def current_risk_level(self):
+        with self._data_lock:
+            return dict(self._current_risk_level)
+    
+    @current_risk_level.setter
+    def current_risk_level(self, value):
+        with self._data_lock:
+            self._current_risk_level = dict(value) if value else {'level': 'low', 'score': 0}
+    
+    @property
+    def current_recommendations(self):
+        with self._data_lock:
+            return list(self._current_recommendations)
+    
+    @current_recommendations.setter
+    def current_recommendations(self, value):
+        with self._data_lock:
+            self._current_recommendations = list(value) if value else []
+    
+    @property
+    def running(self):
+        with self._state_lock:
+            return self._running
+    
+    @running.setter
+    def running(self, value):
+        with self._state_lock:
+            self._running = value
     
     def _setup_ui(self):
         """设置用户界面"""
@@ -741,7 +795,7 @@ class HealthAssistantApp:
         last_activity_sample = 0
         last_db_save = 0
         
-        while self._running:
+        while self.running:
             try:
                 current_time = time.time()
                 
@@ -1260,7 +1314,7 @@ class HealthAssistantApp:
     def _on_close(self):
         """窗口关闭处理"""
         if messagebox.askokcancel('退出', '确定要退出智能工作环境调节与健康助手吗？'):
-            self._running = False
+            self.running = False
             
             # 停止监测
             self.activity_monitor.stop()
